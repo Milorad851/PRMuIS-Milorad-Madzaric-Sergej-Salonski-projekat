@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="Sedmica.Client/Sedmica.Client.csproj" />
+  <Project Path="Sedmica.Common/Sedmica.Common.csproj" />
+  <Project Path="Sedmica.Server/Sedmica.Server.csproj" />
+</Solution>
