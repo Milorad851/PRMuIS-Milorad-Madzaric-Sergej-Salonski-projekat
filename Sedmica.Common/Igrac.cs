@@ -31,7 +31,7 @@ namespace Sedmica.Common
 
 
         //isto ko u klasi karta isto radi
-        //public string Serijalizuj() => JsonSerializer.Serialize(this);
+        public string Serijalizuj() => JsonSerializer.Serialize(this);
 
 
         /*rucna serijalizacija
