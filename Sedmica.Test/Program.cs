@@ -52,25 +52,78 @@ namespace Sedmica.Test
                         Console.WriteLine($"  {i + 1}. {ti.KarteURuci[i]}{stihOznaka}");
                     }
 
-                    int izbor = -1;
-                    while (izbor < 1 || izbor > ti.KarteURuci.Count)
+                    if (igra.CekaSeOdlukaONastavku)
                     {
-                        Console.Write($"Izaberi kartu (1-{ti.KarteURuci.Count}): ");
-                        string? unos = Console.ReadLine();
-                        if (!int.TryParse(unos, out izbor))
-                            izbor = -1;
-                    }
+                        Console.WriteLine("\n>>> Presjecen si! Mozes da nastavis (isti broj ili 7) ili da preskocis.");
+                        Console.WriteLine("  0. Preskoci (zavrsi krug, protivnik nosi)");
 
-                    Karta odigrana = ti.KarteURuci[izbor - 1];
-                    igra.OdigrajKartu(ti, izbor - 1);
-                    Console.WriteLine($">>> Odigrao si: {odigrana}");
+                        if (!igra.MozeDaNastavi(ti))
+                        {
+                            Console.WriteLine("  (Nemas kartu za nastavak - pritisni 0 da preskocis, ovde samo 'blefiras')");
+                        }
+
+
+                        int izbor = -1;
+                        bool uspjesno = false;
+                        while (!uspjesno)
+                        {
+                            Console.Write($"Izaberi (0 za preskakanje, ili 1-{ti.KarteURuci.Count}): ");
+                            string? unos = Console.ReadLine();
+
+                            if (!int.TryParse(unos, out izbor))
+                                continue;
+
+                            if (izbor == 0)
+                            {
+                                igra.OdustaniOdNastavka();
+                                Console.WriteLine(">>> Preskocio si. Krug se zavrsava.");
+                                uspjesno = true;
+                            }
+                            else if (izbor >= 1 && izbor <= ti.KarteURuci.Count)
+                            {
+                                Karta odigrana = ti.KarteURuci[izbor - 1];
+                                if (igra.OdigrajKartu(ti, izbor - 1))
+                                {
+                                    Console.WriteLine($">>> Nastavio si sa: {odigrana}");
+                                    uspjesno = true;
+                                }
+                                else
+                                {
+                                    Console.WriteLine("Ta karta ne moze da sjece! Izaberi isti broj kao prva karta, sedmicu (7) ili 0.");
+                                }
+                            }
+                        }
+                    }
+                    else
+                    {
+                        int izbor = -1;
+                        while (izbor < 1 || izbor > ti.KarteURuci.Count)
+                        {
+                            Console.Write($"Izaberi kartu (1-{ti.KarteURuci.Count}): ");
+                            string? unos = Console.ReadLine();
+                            if (!int.TryParse(unos, out izbor))
+                                izbor = -1;
+                        }
+
+                        Karta odigrana = ti.KarteURuci[izbor - 1];
+                        igra.OdigrajKartu(ti, izbor - 1);
+                        Console.WriteLine($">>> Odigrao si: {odigrana}");
+                    }
                 }
                 else
                 {
-                    int botIndeks = igra.IzaberiPotezBota(bot);
-                    Karta botKarta = bot.KarteURuci[botIndeks];
-                    igra.OdigrajKartu(bot, botIndeks);
-                    Console.WriteLine($">>> Bot je odigrao: {botKarta}");
+                    if (igra.CekaSeOdlukaONastavku)
+                    {
+                        igra.OdustaniOdNastavka();
+                        Console.WriteLine(">>> Bot je preskocio nastavak.");
+                    }
+                    else
+                    {
+                        int botIndeks = igra.IzaberiPotezBota(bot);
+                        Karta botKarta = bot.KarteURuci[botIndeks];
+                        igra.OdigrajKartu(bot, botIndeks);
+                        Console.WriteLine($">>> Bot je odigrao: {botKarta}");
+                    }
                 }
 
                 // Kad se sto ocisti (krug je zavrsen), ispisemo kratak info

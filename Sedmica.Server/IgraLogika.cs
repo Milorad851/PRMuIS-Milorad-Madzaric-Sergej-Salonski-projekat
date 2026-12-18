@@ -27,6 +27,9 @@ namespace Sedmica.Server
         public Igrac? ZadnjiUzeoNosenje {  get; private set; }
 
         public Igrac TrenutniIgrac => Igraci[TrenutniIgracIndex];
+        public int PrviIgracKrugaIndex { get; private set; } = 0;
+        public int TrenutniPobjednikKrugaIndex { get; private set; } = 0;
+        public bool CekaSeOdlukaONastavku {  get; private set; } = false;
 
         public bool IgraJeGotova => Igraci.All(i=>i.KarteURuci.Count == 0) && Spil.PreostaloKarata == 0;
 
@@ -44,56 +47,103 @@ namespace Sedmica.Server
             if(indeksKarteURuci < 0 || indeksKarteURuci >= igrac.KarteURuci.Count) return false;
 
             Karta odigrana = igrac.KarteURuci[indeksKarteURuci];
+
+            //ceka se odluka o nastavku smije baciti samo ako je isti broj ili sedmica tj pitamo prvog
+            if(CekaSeOdlukaONastavku)
+            {
+                int trazeniBroj = Sto[0].Karta.Broj;
+                if(odigrana.Broj != trazeniBroj && odigrana.Broj != 7)
+                    return false;
+                
+                CekaSeOdlukaONastavku = false;
+            }
+
             igrac.KarteURuci.RemoveAt(indeksKarteURuci);
 
             Sto.Add(new PotezNaStolu(igrac, odigrana));
 
+            if(Sto.Count == 1)
+            {
+                PrviIgracKrugaIndex = TrenutniIgracIndex;
+                TrenutniPobjednikKrugaIndex = TrenutniIgracIndex;
+            }
+            else
+            {
+                //ako je neko umedjuvremenu presjekao opet trenutno "vodi"
+                int trazeniBroj = Sto[0].Karta.Broj;
+                if(odigrana.Broj == trazeniBroj || odigrana.Broj == 7)
+                {
+                    TrenutniPobjednikKrugaIndex = TrenutniIgracIndex;
+                }
+
+            }
+
             //prelaz na sljedeceg
             TrenutniIgracIndex = (TrenutniIgracIndex + 1) % Igraci.Count;
-            
-            //ako su svi baicli po jednu kartu zavrsavamo krug
-            if(Sto.Count == Igraci.Count)
-            {
-                ZavrsiKrug();
-            }
-            return true;
-        }
-        
 
-        private void ZavrsiKrug()
-        {
-            int trazeniBroj = Sto[0].Karta.Broj;
-            Igrac pobjednik = Sto[0].Igrac;
 
-            //provjeravamo sjecenje i sedmicu
-            for (int i = 1; i < Sto.Count; i++)
+            //kad smo obisli krug pita se prvog
+            if(Sto.Count % Igraci.Count == 0 )
             {
-                int baceniBroj = Sto[i].Karta.Broj;
-                if(baceniBroj == trazeniBroj || baceniBroj == 7)
+                Igrac prviIgrac = Igraci[PrviIgracKrugaIndex];
+
+                //da li je sjecen uopste u krugu
+                bool presjecen = TrenutniPobjednikKrugaIndex != PrviIgracKrugaIndex;
+
+                if (presjecen)
                 {
-                    pobjednik = Sto[i].Igrac;
+                    //pitamo prvog pusta li ili igra dalje
+                    //ovde je bilo u uslovu presjecen && MozeDaNastavi(prviIgrac) ali sam napravio tako da igrac svaki put mora da potvrdi 
+                    //predaju poteza da se igra ne nastavlja automatski kako ne bi odao da je prazan
+                    //u test slucajevima protiv botova ne pravi razliku ali za igru sa pravim ljudima pravi veliku razliku u pracenju karata
+                    TrenutniIgracIndex = PrviIgracKrugaIndex;
+                    CekaSeOdlukaONastavku = true;
+                }
+                else
+                {
+                    //niko nije sjeko ili prvi igrac nema cime da nastavi kraj kruga
+                    ZavrsiKrug();
                 }
             }
 
-            //sve karte sa stola idu kod onog koji je ondio
+            return true;
+        }
+        
+        public bool MozeDaNastavi(Igrac igrac)
+        {
+            if (Sto.Count == 0) return false;
+            int trazeniBroj = Sto[0].Karta.Broj;
+            return igrac.KarteURuci.Any(k => k.Broj == trazeniBroj || k.Broj == 7);
+        }
+
+
+        public void OdustaniOdNastavka()
+        {
+            if (!CekaSeOdlukaONastavku) return; 
+            CekaSeOdlukaONastavku = false;
+            ZavrsiKrug();
+        }
+
+        private void ZavrsiKrug()
+        {
+            Igrac pobjednik = Igraci[TrenutniPobjednikKrugaIndex];
+
+            //sve karte sa stola idu kod pobjednika
             foreach(var potez in Sto)
             {
                 pobjednik.OsvojeneKarte.Add(potez.Karta);
             }
-
-
             ZadnjiUzeoNosenje = pobjednik;
             Sto.Clear();
 
+            //pobjednik kruga igra prvi u sljedecem
+            TrenutniIgracIndex = TrenutniPobjednikKrugaIndex;
+            PrviIgracKrugaIndex = TrenutniPobjednikKrugaIndex;
 
-            //pobjednik kruga igra prvi u narednom krugu
-            int pobjednikIndeks = Igraci.IndexOf(pobjednik);
-            TrenutniIgracIndex = pobjednikIndeks;
-
-            //svi igraci vuku nove karte redom pocevsi od pobjednika
+            //svi vuku nove karte pocevsi od pobjednika
             for (int i = 0; i < Igraci.Count; i++)
             {
-                Igrac igracNaReduZaVucu = Igraci[(pobjednikIndeks + i) % Igraci.Count];
+                Igrac igracNaReduZaVucu = Igraci[(TrenutniPobjednikKrugaIndex + i) % Igraci.Count];
                 while (igracNaReduZaVucu.KarteURuci.Count < 4 && Spil.PreostaloKarata > 0)
                 {
                     Karta? nova = Spil.PovuciKartu();
