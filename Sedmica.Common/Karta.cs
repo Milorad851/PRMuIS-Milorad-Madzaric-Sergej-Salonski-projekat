@@ -22,7 +22,8 @@ namespace Sedmica.Common
         }
 
 
-        public int Poeni => (Broj == 10 || Broj == 14) ? 10 : 0;
+        public bool Poeni => Broj == 10 || Broj == 14; // ovo provjerava da li je karta stih ali prvo je dodjeljivala poene za stihove pa se zato zove poeni umjesto jeStih
+        
         //redefinisan ToString za ispis A herc 10 karo...
         public override string ToString()
         {
