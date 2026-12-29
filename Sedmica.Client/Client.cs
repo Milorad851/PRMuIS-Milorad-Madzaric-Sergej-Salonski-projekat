@@ -42,19 +42,29 @@ namespace Sedmica.Client
             EndPoint posiljalac = new IPEndPoint(IPAddress.Any, 0);
             int tcpPort = -1;
 
+            udpSocket.ReceiveTimeout = 500;
+
             while (tcpPort == -1)
             {
-                int primljeno = udpSocket.ReceiveFrom(udpBuf, ref posiljalac);
-                string odgovor = Encoding.UTF8.GetString(udpBuf, 0, primljeno).Trim();
-                string[] delovi = odgovor.Split('|');
+                try
+                {
+                    int primljeno = udpSocket.ReceiveFrom(udpBuf, ref posiljalac);
+                    string odgovor = Encoding.UTF8.GetString(udpBuf, 0, primljeno).Trim();
+                    string[] delovi = odgovor.Split('|');
 
-                if (delovi[0] == "CEKANJE")
-                {
-                    Console.WriteLine($"[SERVER] {delovi[1]}");
+                    if (delovi[0] == "CEKANJE")
+                    {
+                        Console.WriteLine($"[SERVER] {delovi[1]}");
+                    }
+                    else if (delovi[0] == "START_TCP" && delovi.Length == 2)
+                    {
+                        tcpPort = int.Parse(delovi[1]);
+                    }
                 }
-                else if (delovi[0] == "START_TCP" && delovi.Length == 2)
+                catch (SocketException ex) when (ex.SocketErrorCode == SocketError.TimedOut)
                 {
-                    tcpPort = int.Parse(delovi[1]);
+                    // Ponavljamo upit dok se svi igraci ne skupe i server ne otvori TCP
+                    udpSocket.SendTo(prijavaBytes, serverUdpEp);
                 }
             }
             udpSocket.Close();
@@ -65,7 +75,6 @@ namespace Sedmica.Client
             Socket tcpSocket = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp);
             tcpSocket.Connect(new IPEndPoint(IPAddress.Parse(ServerIp), tcpPort));
 
-            // Identifikacija na TCP konekciji
             PosaljiLiniju(tcpSocket, $"HELLO|{ime}|{prezime}");
 
             StringBuilder prijemniBafer = new StringBuilder();
@@ -74,7 +83,6 @@ namespace Sedmica.Client
 
             while (!igraGotova)
             {
-                // Polling upit serveru za trenutno stanje
                 PosaljiLiniju(tcpSocket, "POLL");
                 string odgovor = PrimajLiniju(tcpSocket, prijemniBafer);
                 string[] delovi = odgovor.Split('|');
@@ -103,7 +111,6 @@ namespace Sedmica.Client
 
                     string trenutniSnapshot = $"{naPotezu}|{cekaNastavak}|{koIgra}|{preostalo}|{sto}|{rukaRaw}|{dogadjaj}";
 
-                    // Osvezavamo konzolu samo kada dodje do promene stanja (nakon poteza)
                     if (trenutniSnapshot != prethodniPrikaz || naPotezu)
                     {
                         prethodniPrikaz = trenutniSnapshot;
@@ -150,7 +157,6 @@ namespace Sedmica.Client
                     }
                     else
                     {
-                        // Polling pauza dok cekamo potez drugog igraca
                         Thread.Sleep(400);
                     }
                 }
@@ -191,28 +197,44 @@ namespace Sedmica.Client
 
         private static void PosaljiLiniju(Socket socket, string poruka)
         {
-            byte[] podaci = Encoding.UTF8.GetBytes(poruka + "\n");
-            socket.Send(podaci);
+            try
+            {
+                byte[] podaci = Encoding.UTF8.GetBytes(poruka + "\n");
+                socket.Send(podaci);
+            }
+            catch (SocketException)
+            {
+                // Veza je vec prekinuta; PrimajLiniju ce uredno obraditi kraj partije
+            }
         }
 
         private static string PrimajLiniju(Socket socket, StringBuilder bafer)
         {
             byte[] temp = new byte[1024];
-            while (true)
+            try
             {
-                string trenutni = bafer.ToString();
-                int idx = trenutni.IndexOf('\n');
-                if (idx != -1)
+                while (true)
                 {
-                    string linija = trenutni.Substring(0, idx).Trim();
-                    bafer.Remove(0, idx + 1);
-                    return linija;
-                }
+                    string trenutni = bafer.ToString();
+                    int idx = trenutni.IndexOf('\n');
+                    if (idx != -1)
+                    {
+                        string linija = trenutni.Substring(0, idx).Trim();
+                        bafer.Remove(0, idx + 1);
+                        return linija;
+                    }
 
-                int primljeno = socket.Receive(temp);
-                if (primljeno == 0) return "KRAJ|0|0|0|0|0|Veza sa serverom je prekinuta";
-                bafer.Append(Encoding.UTF8.GetString(temp, 0, primljeno));
+                    int primljeno = socket.Receive(temp);
+                    if (primljeno == 0) return "KRAJ|0|0|0|0|0|Veza sa serverom je prekinuta";
+                    bafer.Append(Encoding.UTF8.GetString(temp, 0, primljeno));
+                }
+            }
+            catch (SocketException)
+            {
+                return "KRAJ|0|0|0|0|0|Veza sa serverom je prekinuta";
             }
         }
+
+
     }
 }

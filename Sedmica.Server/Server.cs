@@ -4,6 +4,7 @@ using System.Linq;
 using System.Net;
 using System.Net.Sockets;
 using System.Text;
+using System.Threading;
 using Sedmica.Common;
 
 namespace Sedmica.Server
@@ -63,7 +64,6 @@ namespace Sedmica.Server
                         int primljeno = udpSocket.ReceiveFrom(udpBuffer, ref klijentEp);
                         string poruka = Encoding.UTF8.GetString(udpBuffer, 0, primljeno).Trim();
 
-                        // Format: PRIJAVA|Ime|Prezime|Tim
                         string[] delovi = poruka.Split('|');
                         if (delovi.Length == 4 && delovi[0] == "PRIJAVA")
                         {
@@ -76,7 +76,6 @@ namespace Sedmica.Server
                                     tim = (prijave.Count % 2) + 1;
                                 }
 
-                                // 1. BALANSIRANJE TIMOVA (da ne mogu svi u isti tim)
                                 int vecUTimu = prijave.Count(p => p.Igrac.Tim == tim);
                                 if (vecUTimu >= maxPoTimu)
                                 {
@@ -99,50 +98,80 @@ namespace Sedmica.Server
                 }
             }
 
-            // Otvaranje TCP soketa i slanje TCP porta prijavljenim igracima
             Socket tcpListenSocket = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp);
             tcpListenSocket.Bind(new IPEndPoint(IPAddress.Any, TcpPort));
             tcpListenSocket.Listen(potrebanBrojIgraca);
+            tcpListenSocket.Blocking = false;
 
-            Console.WriteLine($"[TCP] Svi igraci su tu. Saljem TCP port {TcpPort} i cekam povezivanje...");
+            Console.WriteLine($"[TCP] Svi igraci su tu. TCP port {TcpPort} je otvoren, cekam povezivanje...");
 
             byte[] startPoruka = Encoding.UTF8.GetBytes($"START_TCP|{TcpPort}");
             foreach (var p in prijave)
             {
                 udpSocket.SendTo(startPoruka, p.Adresa);
             }
-            udpSocket.Close();
 
-            // Prihvatanje TCP konekcija i uparivanje sa igracima
             List<KlijentVeza> veze = new List<KlijentVeza>();
             byte[] tcpTempBuf = new byte[1024];
 
             while (veze.Count < potrebanBrojIgraca)
             {
-                Socket klijentTcp = tcpListenSocket.Accept();
-                int n = klijentTcp.Receive(tcpTempBuf);
-                string hello = Encoding.UTF8.GetString(tcpTempBuf, 0, n).Trim();
+                List<Socket> checkRead = new List<Socket> { udpSocket, tcpListenSocket };
+                Socket.Select(checkRead, null, null, 100_000);
 
-                string[] delovi = hello.Split('|');
-                Igrac? pronadjen = null;
-                if (delovi.Length >= 3 && delovi[0] == "HELLO")
+                if (checkRead.Contains(udpSocket))
                 {
-                    pronadjen = prijave
-                        .Select(p => p.Igrac)
-                        .FirstOrDefault(i => i.Ime == delovi[1] && i.Prezime == delovi[2] && !veze.Any(v => v.Igrac == i));
+                    EndPoint ep = new IPEndPoint(IPAddress.Any, 0);
+                    try
+                    {
+                        udpSocket.ReceiveFrom(udpBuffer, ref ep);
+                        udpSocket.SendTo(startPoruka, ep);
+                    }
+                    catch (SocketException) { }
                 }
 
-                if (pronadjen == null)
+                if (checkRead.Contains(tcpListenSocket))
                 {
-                    pronadjen = prijave.Select(p => p.Igrac).First(i => !veze.Any(v => v.Igrac == i));
-                }
+                    Socket klijentTcp = tcpListenSocket.Accept();
+                    klijentTcp.Blocking = true;
 
-                klijentTcp.Blocking = false;
-                veze.Add(new KlijentVeza(pronadjen, klijentTcp));
-                Console.WriteLine($"[TCP] Povezan igrac: {pronadjen.Ime} {pronadjen.Prezime} (Tim {pronadjen.Tim})");
+                    int n = klijentTcp.Receive(tcpTempBuf);
+                    string primljenoSve = Encoding.UTF8.GetString(tcpTempBuf, 0, n);
+
+                    // Razdvajamo HELLO liniju od prvog POLL-a ako su stigli zajedno u istom paketu
+                    int idx = primljenoSve.IndexOf('\n');
+                    string hello = (idx != -1 ? primljenoSve.Substring(0, idx) : primljenoSve).Trim();
+                    string ostatak = (idx != -1 ? primljenoSve.Substring(idx + 1) : "");
+
+                    string[] delovi = hello.Split('|');
+                    Igrac? pronadjen = null;
+                    if (delovi.Length >= 3 && delovi[0] == "HELLO")
+                    {
+                        pronadjen = prijave
+                            .Select(p => p.Igrac)
+                            .FirstOrDefault(i => i.Ime == delovi[1] && i.Prezime == delovi[2] && !veze.Any(v => v.Igrac == i));
+                    }
+
+                    if (pronadjen == null)
+                    {
+                        pronadjen = prijave.Select(p => p.Igrac).First(i => !veze.Any(v => v.Igrac == i));
+                    }
+
+                    klijentTcp.Blocking = false;
+                    var novaVeza = new KlijentVeza(pronadjen, klijentTcp);
+                    if (!string.IsNullOrEmpty(ostatak))
+                    {
+                        novaVeza.PrijemniBafer.Append(ostatak);
+                    }
+
+                    veze.Add(novaVeza);
+                    Console.WriteLine($"[TCP] Povezan igrac: {pronadjen.Ime} {pronadjen.Prezime} (Tim {pronadjen.Tim})");
+                }
             }
 
-            // Unakrsno redjanje timova (Tim 1, Tim 2, Tim 1, Tim 2) za pravila Sedmice
+            udpSocket.Close();
+            tcpListenSocket.Blocking = true;
+
             var tim1Igraci = veze.Where(v => v.Igrac.Tim == 1).Select(v => v.Igrac).ToList();
             var tim2Igraci = veze.Where(v => v.Igrac.Tim == 2).Select(v => v.Igrac).ToList();
             List<Igrac> igraciZaPartiju = new List<Igrac>();
@@ -166,6 +195,15 @@ namespace Sedmica.Server
 
             while (!sviObavesteniOKraju && !klijentIzasao)
             {
+                // Prvo obradjujemo komande koje su vec u baferu (npr. POLL zalepljen uz HELLO)
+                foreach (var veza in veze)
+                {
+                    if (veza.PrijemniBafer.Length > 0)
+                    {
+                        ObradiBaferVeze(veza, igra, ref poslednjiDogadjaj, ref brojacObavestenjaKraja);
+                    }
+                }
+
                 List<Socket> checkRead = veze.Select(v => v.TcpSocket).ToList();
                 Socket.Select(checkRead, null, null, 200_000);
 
@@ -176,7 +214,6 @@ namespace Sedmica.Server
                     try
                     {
                         int primljeno = veza.TcpSocket.Receive(tcpTempBuf);
-                        // 2. DETEKCIJA UREDNOG ZATVARANJA KLIJENTA
                         if (primljeno == 0)
                         {
                             Console.WriteLine($"\n[PREKID] Igrac {veza.Igrac.Ime} {veza.Igrac.Prezime} je napustio partiju!");
@@ -185,27 +222,9 @@ namespace Sedmica.Server
                         }
 
                         veza.PrijemniBafer.Append(Encoding.UTF8.GetString(tcpTempBuf, 0, primljeno));
-
-                        string sadrzaj = veza.PrijemniBafer.ToString();
-                        int indeksNovogReda;
-                        while ((indeksNovogReda = sadrzaj.IndexOf('\n')) != -1)
-                        {
-                            string komanda = sadrzaj.Substring(0, indeksNovogReda).Trim();
-                            sadrzaj = sadrzaj.Substring(indeksNovogReda + 1);
-
-                            string odgovor = ObradiKomandu(komanda, veza.Igrac, igra, ref poslednjiDogadjaj);
-                            PosaljiLiniju(veza.TcpSocket, odgovor);
-
-                            if (igra.IgraJeGotova && komanda == "POLL")
-                            {
-                                brojacObavestenjaKraja++;
-                            }
-                        }
-                        veza.PrijemniBafer.Clear();
-                        veza.PrijemniBafer.Append(sadrzaj);
+                        ObradiBaferVeze(veza, igra, ref poslednjiDogadjaj, ref brojacObavestenjaKraja);
                     }
                     catch (SocketException ex) when (ex.SocketErrorCode == SocketError.WouldBlock) { }
-                    // 2. DETEKCIJA NASILNOG GASENJA PROZORA (X)
                     catch (SocketException)
                     {
                         Console.WriteLine($"\n[PREKID] Igrac {veza.Igrac.Ime} {veza.Igrac.Prezime} je prekinuo vezu!");
@@ -234,6 +253,7 @@ namespace Sedmica.Server
             }
 
             Console.WriteLine("[IGRA] Partija zavrsena. Zatvaram konekcije.");
+            Thread.Sleep(500);
             foreach (var v in veze)
             {
                 try { v.TcpSocket.Close(); } catch { }
@@ -241,6 +261,27 @@ namespace Sedmica.Server
             tcpListenSocket.Close();
             Console.WriteLine("Pritisni Enter za izlaz...");
             Console.ReadLine();
+        }
+
+        private static void ObradiBaferVeze(KlijentVeza veza, IgraLogika igra, ref string poslednjiDogadjaj, ref int brojacObavestenjaKraja)
+        {
+            string sadrzaj = veza.PrijemniBafer.ToString();
+            int indeksNovogReda;
+            while ((indeksNovogReda = sadrzaj.IndexOf('\n')) != -1)
+            {
+                string komanda = sadrzaj.Substring(0, indeksNovogReda).Trim();
+                sadrzaj = sadrzaj.Substring(indeksNovogReda + 1);
+
+                string odgovor = ObradiKomandu(komanda, veza.Igrac, igra, ref poslednjiDogadjaj);
+                PosaljiLiniju(veza.TcpSocket, odgovor);
+
+                if (igra.IgraJeGotova && komanda == "POLL")
+                {
+                    brojacObavestenjaKraja++;
+                }
+            }
+            veza.PrijemniBafer.Clear();
+            veza.PrijemniBafer.Append(sadrzaj);
         }
 
         private static string ObradiKomandu(string komanda, Igrac igrac, IgraLogika igra, ref string poslednjiDogadjaj)
@@ -324,8 +365,12 @@ namespace Sedmica.Server
 
         private static void PosaljiLiniju(Socket socket, string poruka)
         {
-            byte[] podaci = Encoding.UTF8.GetBytes(poruka + "\n");
-            socket.Send(podaci);
+            try
+            {
+                byte[] podaci = Encoding.UTF8.GetBytes(poruka + "\n");
+                socket.Send(podaci);
+            }
+            catch (SocketException) { }
         }
     }
 }
