@@ -13,59 +13,80 @@
         body {
             margin: 0;
             height: 100vh;
-            background: radial-gradient(circle at center, #1f6b3b 0%, #0d361d 100%);
+            background: radial-gradient(circle at center, rgba(31,107,59,0.92) 0%, rgba(10,42,22,0.98) 100%), repeating-linear-gradient(45deg, rgba(255,255,255,0.015) 0px, rgba(255,255,255,0.015) 2px, transparent 2px, transparent 4px);
             color: white;
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: space-between;
-            padding: 20px;
+            padding: 16px 20px;
             overflow: hidden;
         }
 
         .topbar {
             width: 100%;
-            max-width: 950px;
+            max-width: 960px;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            background: rgba(0,0,0,0.3);
-            padding: 12px 20px;
+            background: rgba(0,0,0,0.35);
+            padding: 10px 20px;
             border-radius: 12px;
-            border: 1px solid rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.12);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
         }
 
         .dogadjaj {
             margin-top: 8px;
-            background: rgba(0,0,0,0.25);
+            background: rgba(0,0,0,0.3);
             padding: 8px 18px;
             border-radius: 20px;
             font-size: 14px;
             color: #ffe082;
-            max-width: 950px;
+            max-width: 960px;
             text-align: center;
+            border: 1px solid rgba(255,224,130,0.2);
+        }
+
+        .bot-ruka {
+            display: flex;
+            gap: 10px;
+            margin-top: 6px;
+            min-height: 76px;
+            align-items: center;
+        }
+
+        .karta-pozadina {
+            width: 54px;
+            height: 76px;
+            border-radius: 8px;
+            border: 2px solid #f5f5f5;
+            background: repeating-linear-gradient(45deg, #b71c1c, #b71c1c 6px, #8e0000 6px, #8e0000 12px);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.45);
         }
 
         .sto {
-            width: 680px;
+            width: 720px;
             height: 260px;
-            border-radius: 130px;
-            border: 10px solid #3e2723;
-            background: radial-gradient(circle, #257a44 0%, #154d29 100%);
-            box-shadow: inset 0 0 35px rgba(0,0,0,0.5), 0 15px 35px rgba(0,0,0,0.4);
+            border-radius: 135px;
+            border: 14px solid #4e342e;
+            outline: 2px solid #2e1d19;
+            background: radial-gradient(circle, #2a854b 0%, #16522b 100%), repeating-radial-gradient(circle at 50% 50%, rgba(255,255,255,0.02) 0px, transparent 3px);
+            box-shadow: inset 0 0 40px rgba(0,0,0,0.6), 0 20px 40px rgba(0,0,0,0.55);
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: 20px;
+            gap: 24px;
             position: relative;
         }
 
         .sto-label {
             position: absolute;
-            top: 14px;
-            font-size: 12px;
-            letter-spacing: 3px;
-            color: rgba(255,255,255,0.4);
+            top: 12px;
+            font-size: 11px;
+            letter-spacing: 4px;
+            color: rgba(255,255,255,0.35);
+            font-weight: bold;
         }
 
         .ruka {
@@ -78,14 +99,14 @@
         .karta {
             width: 112px;
             height: 160px;
-            background: linear-gradient(145deg, #ffffff, #f0f0f0);
+            background: linear-gradient(145deg, #ffffff, #f2f2f2);
             border-radius: 12px;
             border: 2px solid #222;
             box-shadow: 0 8px 18px rgba(0,0,0,0.45);
             display: flex;
             flex-direction: column;
             justify-content: space-between;
-            padding: 10px;
+            padding: 8px 10px;
             color: #111;
             font-weight: bold;
             position: relative;
@@ -98,39 +119,57 @@
 
             .karta.klik:hover {
                 transform: translateY(-18px) scale(1.04);
-                box-shadow: 0 16px 28px rgba(0,0,0,0.6);
+                box-shadow: 0 16px 28px rgba(0,0,0,0.65);
                 cursor: pointer;
                 border-color: #ffd54f;
             }
 
-            .karta .sredina {
-                font-size: 18px;
-                text-align: center;
-                margin: auto 0;
-            }
+        .ugao {
+            font-size: 16px;
+            line-height: 1;
+        }
 
-            .karta .stih {
-                font-size: 10px;
-                background: #ffb300;
-                color: #111;
-                padding: 2px 6px;
-                border-radius: 6px;
-                align-self: center;
-                letter-spacing: 1px;
-            }
+        .ugao-dole {
+            font-size: 16px;
+            line-height: 1;
+            align-self: flex-end;
+            transform: rotate(180deg);
+        }
+
+        .sredina {
+            font-size: 38px;
+            text-align: center;
+            margin: auto 0;
+            line-height: 1;
+        }
+
+        .stih {
+            position: absolute;
+            bottom: 8px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 9px;
+            background: #ffb300;
+            color: #111;
+            padding: 2px 6px;
+            border-radius: 5px;
+            letter-spacing: 1px;
+        }
 
         .vlasnik {
             font-size: 12px;
             text-align: center;
             margin-bottom: 6px;
-            color: #c8e6c9;
+            color: #e8f5e9;
+            font-weight: 600;
+            text-shadow: 0 1px 3px rgba(0,0,0,0.7);
         }
 
         .akcije {
             display: flex;
             gap: 12px;
             align-items: center;
-            min-height: 44px;
+            min-height: 42px;
         }
 
         button.btn {
@@ -140,7 +179,7 @@
             font-size: 15px;
             font-weight: bold;
             cursor: pointer;
-            transition: transform 0.12s ease, opacity 0.12s ease;
+            transition: transform 0.12s ease;
         }
 
             button.btn:hover {
@@ -167,6 +206,7 @@
             <button class="btn btn-nova" onclick="novaPartija()">Nova partija</button>
         </div>
         <div class="dogadjaj" id="dogadjaj">Učitavam...</div>
+        <div class="bot-ruka" id="botRuka"></div>
     </div>
 
     <div class="sto" id="sto">
@@ -178,90 +218,131 @@
     <div class="ruka" id="ruka"></div>
 
     <script>
-        function jeCrvena(tekst) {
-            return /Herc|Karo|♥|♦/i.test(tekst);
-        }
+                let animiraSe = false;
 
-        function napraviKartu(k, klikabilna) {
-            const div = document.createElement('div');
-            div.className = 'karta' + (jeCrvena(k.tekst) ? ' crvena' : '') + (klikabilna ? ' klik' : '');
-            div.innerHTML = `
-                <div style="font-size:11px; opacity:0.6;">SEDMICA</div>
-                <div class="sredina">${k.tekst}</div>
-                ${k.stih ? '<div class="stih">ŠTIH</div>' : '<div></div>'}
-            `;
-            if (klikabilna) {
-                div.onclick = () => odigraj(k.indeks);
-            }
-            return div;
-        }
+                function parsirajKartu(tekst) {
+                    const dijelovi = tekst.trim().split(' ');
+                    const rang = dijelovi[0] || '';
+                    const bojaNaziv = (dijelovi[1] || '').toLowerCase();
+                    let simbol = '♠';
+                    let crvena = false;
 
-        function osvjezi(s) {
-            document.getElementById('spil').textContent = `U špilu: ${s.spil}`;
-            document.getElementById('dogadjaj').textContent = s.dogadjaj;
+                    if (bojaNaziv.includes('herc')) { simbol = '♥'; crvena = true; }
+                    else if (bojaNaziv.includes('karo')) { simbol = '♦'; crvena = true; }
+                    else if (bojaNaziv.includes('tref')) { simbol = '♣'; crvena = false; }
+                    else if (bojaNaziv.includes('pik')) { simbol = '♠'; crvena = false; }
 
-            const stoDiv = document.getElementById('sto');
-            stoDiv.innerHTML = '<span class="sto-label">STO</span>';
-            s.sto.forEach(p => {
-                const wrap = document.createElement('div');
-                wrap.innerHTML = `<div class="vlasnik">${p.igrac}</div>`;
-                wrap.appendChild(napraviKartu(p, false));
-                stoDiv.appendChild(wrap);
-            });
-
-            const akcijeDiv = document.getElementById('akcije');
-            akcijeDiv.innerHTML = '';
-            const status = document.getElementById('status');
-
-            if (s.igraGotova && s.rezultat) {
-                status.textContent = `KRAJ! Pobjednik: Tim ${s.rezultat.pobjednik}`;
-                document.getElementById('dogadjaj').textContent =
-                    `${s.rezultat.razlog} | Ti: ${s.rezultat.stihovi1} štih. (${s.rezultat.poeni1}p) — Bot: ${s.rezultat.stihovi2} štih. (${s.rezultat.poeni2}p)`;
-            } else if (s.cekaNastavak) {
-                status.textContent = 'PRESJEČEN SI! Nastavi ili preskoči.';
-                const btn = document.createElement('button');
-                btn.className = 'btn btn-preskoci';
-                btn.textContent = 'PRESKOČI (Neka nosi)';
-                btn.onclick = () => odigraj(-1);
-                akcijeDiv.appendChild(btn);
-
-                if (!s.mozeDaNastavi) {
-                    const hint = document.createElement('span');
-                    hint.style.color = '#ffcc80';
-                    hint.style.fontSize = '13px';
-                    hint.textContent = '(Nemaš kartu za nastavak — klikni Preskoči)';
-                    akcijeDiv.appendChild(hint);
+                    return { rang, simbol, crvena };
                 }
-            } else {
-                status.textContent = s.mojRed ? 'Tvoj potez!' : 'Čeka se protivnik...';
-            }
 
-            const rukaDiv = document.getElementById('ruka');
-            rukaDiv.innerHTML = '';
-            s.ruka.forEach(k => rukaDiv.appendChild(napraviKartu(k, s.mojRed)));
-        }
+                function napraviKartu(k, klikabilna) {
+                    const info = parsirajKartu(k.tekst);
+                    const div = document.createElement('div');
+                    div.className = 'karta' + (info.crvena ? ' crvena' : '') + (klikabilna ? ' klik' : '');
+                    div.innerHTML = `
+                        <div class="ugao">${info.rang}${info.simbol}</div>
+                        <div class="sredina">${info.simbol}</div>
+                        <div class="ugao-dole">${info.rang}${info.simbol}</div>
+                        ${k.stih ? '<div class="stih">ŠTIH</div>' : ''}
+                    `;
+                    if (klikabilna) {
+                        div.onclick = () => {
+                            if (!animiraSe) odigraj(k.indeks);
+                        };
+                    }
+                    return div;
+                }
 
-        async function ucitaj() {
-            const res = await fetch('/api/stanje');
-            osvjezi(await res.json());
-        }
+                function prikaziSto(listaKarata) {
+                    const stoDiv = document.getElementById('sto');
+                    stoDiv.innerHTML = '<span class="sto-label">STO</span>';
+                    listaKarata.forEach(p => {
+                        const wrap = document.createElement('div');
+                        wrap.innerHTML = `<div class="vlasnik">${p.igrac}</div>`;
+                        wrap.appendChild(napraviKartu(p, false));
+                        stoDiv.appendChild(wrap);
+                    });
+                }
 
-        async function odigraj(indeks) {
-            const res = await fetch(`/api/potez/${indeks}`, { method: 'POST' });
-            const data = await res.json();
-            if (!res.ok) {
-                document.getElementById('dogadjaj').textContent = data.greska || 'Nevažeći potez';
-                return;
-            }
-            osvjezi(data);
-        }
+                function osvjezi(s) {
+                    document.getElementById('spil').textContent = `U špilu: ${s.spil}`;
+                    document.getElementById('dogadjaj').textContent = s.dogadjaj;
 
-        async function novaPartija() {
-            const res = await fetch('/api/nova', { method: 'POST' });
-            osvjezi(await res.json());
-        }
+                    const botRuka = document.getElementById('botRuka');
+                    botRuka.innerHTML = '';
+                    for (let i = 0; i < (s.botKarata || 0); i++) {
+                        const b = document.createElement('div');
+                        b.className = 'karta-pozadina';
+                        botRuka.appendChild(b);
+                    }
 
-        ucitaj();
+                    if (s.prosliSto && s.prosliSto.length > 0) {
+                        animiraSe = true;
+                        prikaziSto(s.prosliSto);
+                        setTimeout(() => {
+                            prikaziSto(s.sto);
+                            animiraSe = false;
+                        }, 1500);
+                    } else {
+                        prikaziSto(s.sto);
+                    }
+
+                    const akcijeDiv = document.getElementById('akcije');
+                    akcijeDiv.innerHTML = '';
+                    const status = document.getElementById('status');
+
+                    if (s.igraGotova && s.rezultat) {
+                        status.textContent = `KRAJ! Pobjednik: Tim ${s.rezultat.pobjednik}`;
+                        document.getElementById('dogadjaj').textContent =
+                            `${s.rezultat.razlog} | Ti: ${s.rezultat.stihovi1} štih. (${s.rezultat.poeni1}p) — Bot: ${s.rezultat.stihovi2} štih. (${s.rezultat.poeni2}p)`;
+                    } else if (s.cekaNastavak) {
+                        status.textContent = 'PRESJEČEN SI! Nastavi ili preskoči.';
+                        const btn = document.createElement('button');
+                        btn.className = 'btn btn-preskoci';
+                        btn.textContent = 'PRESKOČI (Neka nosi)';
+                        btn.onclick = () => {
+                            if (!animiraSe) odigraj(-1);
+                        };
+                        akcijeDiv.appendChild(btn);
+
+                        if (!s.mozeDaNastavi) {
+                            const hint = document.createElement('span');
+                            hint.style.color = '#ffcc80';
+                            hint.style.fontSize = '13px';
+                            hint.textContent = '(Nemaš kartu za nastavak — klikni Preskoči)';
+                            akcijeDiv.appendChild(hint);
+                        }
+                    } else {
+                        status.textContent = s.mojRed ? 'Tvoj potez!' : 'Čeka se protivnik...';
+                    }
+
+                    const rukaDiv = document.getElementById('ruka');
+                    rukaDiv.innerHTML = '';
+                    s.ruka.forEach(k => rukaDiv.appendChild(napraviKartu(k, s.mojRed)));
+                }
+
+                async function ucitaj() {
+                    const res = await fetch('/api/stanje');
+                    osvjezi(await res.json());
+                }
+
+                async function odigraj(indeks) {
+                    const res = await fetch(`/api/potez/${indeks}`, { method: 'POST' });
+                    const data = await res.json();
+                    if (!res.ok) {
+                        document.getElementById('dogadjaj').textContent = data.greska || 'Nevažeći potez';
+                        return;
+                    }
+                    osvjezi(data);
+                }
+
+                async function novaPartija() {
+                    animiraSe = false;
+                    const res = await fetch('/api/nova', { method: 'POST' });
+                    osvjezi(await res.json());
+                }
+
+                ucitaj();
     </script>
 </body>
 </html>
