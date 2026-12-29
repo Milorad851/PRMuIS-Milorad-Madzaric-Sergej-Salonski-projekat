@@ -191,7 +191,8 @@ namespace Sedmica.Server
 
             bool sviObavesteniOKraju = false;
             bool klijentIzasao = false;
-            int brojacObavestenjaKraja = 0;
+            HashSet<KlijentVeza> obavesteniOKraju = new HashSet<KlijentVeza>();
+            IgraLogika.RezultatPartije? rezultatPartije = null;
 
             while (!sviObavesteniOKraju && !klijentIzasao)
             {
@@ -200,7 +201,7 @@ namespace Sedmica.Server
                 {
                     if (veza.PrijemniBafer.Length > 0)
                     {
-                        ObradiBaferVeze(veza, igra, ref poslednjiDogadjaj, ref brojacObavestenjaKraja);
+                        ObradiBaferVeze(veza, igra, ref poslednjiDogadjaj, obavesteniOKraju, ref rezultatPartije);
                     }
                 }
 
@@ -216,19 +217,25 @@ namespace Sedmica.Server
                         int primljeno = veza.TcpSocket.Receive(tcpTempBuf);
                         if (primljeno == 0)
                         {
-                            Console.WriteLine($"\n[PREKID] Igrac {veza.Igrac.Ime} {veza.Igrac.Prezime} je napustio partiju!");
-                            klijentIzasao = true;
+                            if(!igra.IgraJeGotova)
+                            {
+                                Console.WriteLine($"\n[PREKID] Igrac {veza.Igrac.Ime} {veza.Igrac.Prezime} je napustio partiju!");
+                                klijentIzasao = true;
+                            }
                             break;
                         }
 
                         veza.PrijemniBafer.Append(Encoding.UTF8.GetString(tcpTempBuf, 0, primljeno));
-                        ObradiBaferVeze(veza, igra, ref poslednjiDogadjaj, ref brojacObavestenjaKraja);
+                        ObradiBaferVeze(veza, igra, ref poslednjiDogadjaj, obavesteniOKraju, ref rezultatPartije);
                     }
                     catch (SocketException ex) when (ex.SocketErrorCode == SocketError.WouldBlock) { }
                     catch (SocketException)
                     {
-                        Console.WriteLine($"\n[PREKID] Igrac {veza.Igrac.Ime} {veza.Igrac.Prezime} je prekinuo vezu!");
-                        klijentIzasao = true;
+                        if(!igra.IgraJeGotova)
+                        {
+                            Console.WriteLine($"\n[PREKID] Igrac {veza.Igrac.Ime} {veza.Igrac.Prezime} je prekinuo vezu!");
+                            klijentIzasao = true;
+                        }
                         break;
                     }
                 }
@@ -246,7 +253,7 @@ namespace Sedmica.Server
                     break;
                 }
 
-                if (igra.IgraJeGotova && brojacObavestenjaKraja >= potrebanBrojIgraca * 2)
+                if (igra.IgraJeGotova && obavesteniOKraju.Count == veze.Count)
                 {
                     sviObavesteniOKraju = true;
                 }
@@ -263,7 +270,7 @@ namespace Sedmica.Server
             Console.ReadLine();
         }
 
-        private static void ObradiBaferVeze(KlijentVeza veza, IgraLogika igra, ref string poslednjiDogadjaj, ref int brojacObavestenjaKraja)
+        private static void ObradiBaferVeze(KlijentVeza veza, IgraLogika igra, ref string poslednjiDogadjaj,HashSet<KlijentVeza> obavesteniOKraju, ref IgraLogika.RezultatPartije? rezultatPartije)
         {
             string sadrzaj = veza.PrijemniBafer.ToString();
             int indeksNovogReda;
@@ -272,26 +279,27 @@ namespace Sedmica.Server
                 string komanda = sadrzaj.Substring(0, indeksNovogReda).Trim();
                 sadrzaj = sadrzaj.Substring(indeksNovogReda + 1);
 
-                string odgovor = ObradiKomandu(komanda, veza.Igrac, igra, ref poslednjiDogadjaj);
+                string odgovor = ObradiKomandu(komanda, veza.Igrac, igra, ref poslednjiDogadjaj, ref rezultatPartije);
                 PosaljiLiniju(veza.TcpSocket, odgovor);
 
                 if (igra.IgraJeGotova && komanda == "POLL")
                 {
-                    brojacObavestenjaKraja++;
+                    obavesteniOKraju.Add(veza);
                 }
             }
             veza.PrijemniBafer.Clear();
             veza.PrijemniBafer.Append(sadrzaj);
         }
 
-        private static string ObradiKomandu(string komanda, Igrac igrac, IgraLogika igra, ref string poslednjiDogadjaj)
+
+        private static string ObradiKomandu(string komanda, Igrac igrac, IgraLogika igra, ref string poslednjiDogadjaj, ref IgraLogika.RezultatPartije? rezultatPartije)
         {
             if (komanda == "POLL")
             {
                 if (igra.IgraJeGotova)
                 {
-                    var rez = igra.IzracunajRezultatPartije();
-                    return $"KRAJ|{rez.PobjednickiTim}|{rez.PoeniTim1}|{rez.PoeniTim2}|{rez.StihoviTim1}|{rez.StihoviTim2}|{rez.Razlog}";
+                    rezultatPartije ??= igra.IzracunajRezultatPartije();
+                    return $"KRAJ|{rezultatPartije.PobjednickiTim}|{rezultatPartije.PoeniTim1}|{rezultatPartije.PoeniTim2}|{rezultatPartije.StihoviTim1}|{rezultatPartije.StihoviTim2}|{rezultatPartije.Razlog}";
                 }
 
                 string stoStr = igra.Sto.Count == 0
@@ -351,10 +359,25 @@ namespace Sedmica.Server
                 {
                     poslednjiDogadjaj = $"{igrac.Ime} je odigrao {odabrana}. Krug zavrsen, nosi: {igra.ZadnjiUzeoNosenje?.Ime}.";
                 }
+                else if (igra.Sto.Count > 1 && igra.TrenutniPobjednikKrugaIndex != igra.PrviIgracKrugaIndex)
+                {
+                    var prvi = igra.Igraci[igra.PrviIgracKrugaIndex];
+                    var pobjednik = igra.Igraci[igra.TrenutniPobjednikKrugaIndex];
+
+                    if (pobjednik.Tim != prvi.Tim)
+                    {
+                        poslednjiDogadjaj = $"{igrac.Ime} je odigrao {odabrana}. [!] {pobjednik.Ime} (Tim {pobjednik.Tim}) je presjekao {prvi.Ime}!";
+                    }
+                    else
+                    {
+                        poslednjiDogadjaj = $"{igrac.Ime} je odigrao {odabrana}. [INFO] {pobjednik.Ime} je presjekao svog saigraca {prvi.Ime}!";
+                    }
+                }
                 else
                 {
                     poslednjiDogadjaj = $"{igrac.Ime} je odigrao {odabrana}.";
                 }
+
 
                 Console.WriteLine($"[POTEZ] {poslednjiDogadjaj}");
                 return "OK|Odigrano";

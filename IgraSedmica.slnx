@@ -3,4 +3,5 @@
   <Project Path="Sedmica.Common/Sedmica.Common.csproj" />
   <Project Path="Sedmica.Server/Sedmica.Server.csproj" />
   <Project Path="Sedmica.Test/Sedmica.Test.csproj" Id="e872c1ed-000c-4a3c-b61a-11642d653c24" />
+  <Project Path="Sedmica.Web/Sedmica.Web.csproj" Id="84d1075a-958e-437b-9475-1e8c5a35f34c" />
 </Solution>

@@ -32,6 +32,7 @@ namespace Sedmica.Common
                 {
                     _karte.Add(new Karta(broj, znak));
                 }
+
             }
         }
 

@@ -149,9 +149,16 @@ namespace Sedmica.Client
                             {
                                 potezPrihvacen = true;
                             }
+                            else if (rezDelovi[0] == "KRAJ" && rezDelovi.Length >= 7)
+                            {
+                                PrikaziKrajPartije(rezDelovi);
+                                igraGotova = true;
+                                potezPrihvacen = true;
+
+                            }
                             else
                             {
-                                Console.WriteLine($"[UPOZORENJE] {rezDelovi[1]}");
+                                Console.WriteLine($"[UPOZORENJE] {(rezDelovi.Length > 1 ? rezDelovi[1] : rezPoteza)}");
                             }
                         }
                     }
@@ -173,7 +180,16 @@ namespace Sedmica.Client
             Console.WriteLine("==================================================");
             Console.WriteLine($" SEDMICA | Igrac: {ime} (Tim {tim}) | Spil: {preostalo} karata");
             Console.WriteLine("==================================================");
-            Console.WriteLine($"Poslednji potez: {dogadjaj}");
+            if (dogadjaj.Contains("[!]"))
+            {
+                Console.ForegroundColor = ConsoleColor.Yellow;
+                Console.WriteLine($"Poslednji potez: {dogadjaj}");
+                Console.ResetColor();
+            }
+            else
+            {
+                Console.WriteLine($"Poslednji potez: {dogadjaj}");
+            }
             Console.WriteLine($"Na redu:         {koIgra}");
             Console.WriteLine("--------------------------------------------------");
             Console.WriteLine($"STO: {(sto == "PRAZNO" ? "[prazno]" : sto)}");
@@ -194,6 +210,18 @@ namespace Sedmica.Client
             }
             Console.WriteLine("==================================================");
         }
+        private static void PrikaziKrajPartije(string[] delovi)
+        {
+            Console.Clear();
+            Console.WriteLine("=========================================");
+            Console.WriteLine("             KRAJ PARTIJE!               ");
+            Console.WriteLine("=========================================");
+            Console.WriteLine($"Pobednik: TIM {delovi[1]}");
+            Console.WriteLine($"Razlog:   {delovi[6]}\n");
+            Console.WriteLine($"Tim 1 -> Stihovi: {delovi[4]} | Poeni: {delovi[2]}");
+            Console.WriteLine($"Tim 2 -> Stihovi: {delovi[5]} | Poeni: {delovi[3]}");
+        }
+
 
         private static void PosaljiLiniju(Socket socket, string poruka)
         {

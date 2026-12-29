@@ -1,0 +1,42 @@
+﻿<Window x:Class="Sedmica.UI.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Sedmica" Height="650" Width="950"
+        Background="#0F3B1E" WindowStartupLocation="CenterScreen">
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Gornja traka: info o spilu i statusu -->
+        <DockPanel Grid.Row="0" Margin="0,0,0,15">
+            <TextBlock x:Name="TxtSpil" Text="U špilu: 24" Foreground="White" FontSize="16" FontWeight="Bold" DockPanel.Dock="Left"/>
+            <TextBlock x:Name="TxtStatus" Text="Tvoj potez!" Foreground="#FFE082" FontSize="16" FontWeight="SemiBold" HorizontalAlignment="Right"/>
+        </DockPanel>
+
+        <!-- Zeleni sto u sredini -->
+        <Border Grid.Row="1" Background="#1B5E20" CornerRadius="160" BorderBrush="#3E2723" BorderThickness="10" Padding="20">
+            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                <TextBlock Text="STO" Foreground="#81C784" FontSize="14" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,0,0,10"/>
+                <StackPanel x:Name="PanelSto" Orientation="Horizontal" HorizontalAlignment="Center"/>
+            </StackPanel>
+        </Border>
+
+        <!-- Dugme za preskakanje / blef -->
+        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,15,0,5">
+            <Button x:Name="BtnPreskoci" Content="PRESKOČI (Neka nosi)" Width="200" Height="40"
+                    Background="#C62828" Foreground="White" FontSize="14" FontWeight="Bold"
+                    Visibility="Collapsed" Click="BtnPreskoci_Click" Cursor="Hand"/>
+            <TextBlock x:Name="TxtHint" Foreground="#FFCC80" FontSize="13" VerticalAlignment="Center" Margin="15,0,0,0"/>
+        </StackPanel>
+
+        <!-- Tvoje karte u ruci -->
+        <StackPanel Grid.Row="3" HorizontalAlignment="Center" Margin="0,10,0,0">
+            <TextBlock Text="TVOJE KARTE (klikni da baciš)" Foreground="#C8E6C9" FontSize="12" HorizontalAlignment="Center" Margin="0,0,0,8"/>
+            <StackPanel x:Name="PanelRuka" Orientation="Horizontal" HorizontalAlignment="Center"/>
+        </StackPanel>
+    </Grid>
+</Window>

@@ -86,9 +86,9 @@ namespace Sedmica.Server
             if(Sto.Count % Igraci.Count == 0 )
             {
                 Igrac prviIgrac = Igraci[PrviIgracKrugaIndex];
-
+                Igrac trenutniPobjednik = Igraci[TrenutniPobjednikKrugaIndex];
                 //da li je sjecen uopste u krugu
-                bool presjecen = TrenutniPobjednikKrugaIndex != PrviIgracKrugaIndex;
+                bool presjecen = trenutniPobjednik.Tim != prviIgrac.Tim;
 
                 if (presjecen)
                 {
@@ -140,16 +140,39 @@ namespace Sedmica.Server
             TrenutniIgracIndex = TrenutniPobjednikKrugaIndex;
             PrviIgracKrugaIndex = TrenutniPobjednikKrugaIndex;
 
-            //svi vuku nove karte pocevsi od pobjednika
-            for (int i = 0; i < Igraci.Count; i++)
+            //gledamo koliko karata fali svakom igracu
+            int ukupnoFali = Igraci.Sum(ig => Math.Max(0, 4 - ig.KarteURuci.Count));
+            
+            //ako igracima fale po dve karte a u spilu je ostalo 2/4 karte onda svakom djelimo po jednu
+            if(Spil.PreostaloKarata < ukupnoFali)
             {
-                Igrac igracNaReduZaVucu = Igraci[(TrenutniPobjednikKrugaIndex + i) % Igraci.Count];
-                while (igracNaReduZaVucu.KarteURuci.Count < 4 && Spil.PreostaloKarata > 0)
+                int poIgracu = Spil.PreostaloKarata / Igraci.Count;
+                for (int i = 0; i < Igraci.Count; i++)
                 {
-                    Karta? nova = Spil.PovuciKartu();
-                    if(nova != null)
+                    Igrac igracNaReduZaVucu = Igraci[(TrenutniPobjednikKrugaIndex + i) % Igraci.Count];
+                    for(int j = 0; j < poIgracu; j++)
                     {
-                        igracNaReduZaVucu.KarteURuci.Add(nova);
+                        Karta? nova = Spil.PovuciKartu();
+                        if(nova != null)
+                        {
+                            igracNaReduZaVucu.KarteURuci.Add(nova);
+                        }
+                    }
+                }
+            }
+            //u slucaju da je sve normalno ide noramalna vuca
+            else
+            {
+                for (int i = 0; i < Igraci.Count; i++)
+                {
+                    Igrac igracNaReduZaVucu = Igraci[(TrenutniPobjednikKrugaIndex + i) % Igraci.Count];
+                    while (igracNaReduZaVucu.KarteURuci.Count < 4 && Spil.PreostaloKarata > 0)
+                    {
+                        Karta? nova = Spil.PovuciKartu();
+                        if(nova != null)
+                        {
+                            igracNaReduZaVucu.KarteURuci.Add(nova);
+                        }
                     }
                 }
             }
