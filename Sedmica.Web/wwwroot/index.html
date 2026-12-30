@@ -19,13 +19,50 @@
             flex-direction: column;
             align-items: center;
             justify-content: space-between;
-            padding: 16px 20px;
+            padding: 12px 18px;
             overflow: hidden;
+        }
+
+        .login-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(8, 28, 16, 0.94);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+        }
+
+        .login-box {
+            background: rgba(0,0,0,0.48);
+            border: 1px solid rgba(255,224,130,0.35);
+            padding: 28px 34px;
+            border-radius: 14px;
+            text-align: center;
+            box-shadow: 0 12px 35px rgba(0,0,0,0.6);
+            min-width: 310px;
+        }
+
+            .login-box input, .login-box select {
+                padding: 10px 14px;
+                border-radius: 8px;
+                border: 1px solid #555;
+                font-size: 15px;
+                width: 240px;
+                margin: 6px 0;
+                outline: none;
+            }
+
+        .vrh-sekcija {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
         }
 
         .topbar {
             width: 100%;
-            max-width: 960px;
+            max-width: 1080px;
             display: flex;
             justify-content: space-between;
             align-items: center;
@@ -33,150 +70,229 @@
             padding: 10px 20px;
             border-radius: 12px;
             border: 1px solid rgba(255,255,255,0.12);
-            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        }
+
+        .topbar-dugmad {
+            display: flex;
+            gap: 8px;
         }
 
         .dogadjaj {
-            margin-top: 8px;
-            background: rgba(0,0,0,0.3);
-            padding: 8px 18px;
+            margin-top: 6px;
+            background: rgba(0,0,0,0.32);
+            padding: 6px 18px;
             border-radius: 20px;
             font-size: 14px;
             color: #ffe082;
-            max-width: 960px;
+            max-width: 1080px;
             text-align: center;
             border: 1px solid rgba(255,224,130,0.2);
         }
 
-        .bot-ruka {
+        .arena {
             display: flex;
-            gap: 10px;
-            margin-top: 6px;
-            min-height: 76px;
+            flex-direction: column;
             align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+            flex: 1;
+            min-height: 0;
         }
 
+        .srednji-red {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 14px;
+            width: 100%;
+        }
+
+        .igrac-pozicija {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            min-width: 84px;
+        }
+
+        .igrac-ime {
+            font-size: 12px;
+            color: #e8f5e9;
+            opacity: 0.92;
+            white-space: nowrap;
+        }
+
+        .protivnik-karte {
+            display: flex;
+            gap: 5px;
+        }
+
+            .protivnik-karte.vertikalno {
+                flex-direction: column;
+                gap: 4px;
+            }
+
         .karta-pozadina {
-            width: 54px;
-            height: 76px;
-            border-radius: 8px;
-            border: 2px solid #f5f5f5;
-            background: repeating-linear-gradient(45deg, #b71c1c, #b71c1c 6px, #8e0000 6px, #8e0000 12px);
-            box-shadow: 0 4px 10px rgba(0,0,0,0.45);
+            width: 44px;
+            height: 62px;
+            border-radius: 5px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.55);
+            overflow: hidden;
+            background: #fff;
+        }
+
+        .protivnik-karte.vertikalno .karta-pozadina {
+            width: 56px;
+            height: 36px;
+        }
+
+        .karta-pozadina img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
         }
 
         .sto {
-            width: 720px;
-            height: 260px;
-            border-radius: 135px;
+            width: 680px;
+            max-width: 68vw;
+            min-height: 280px;
+            max-height: 320px;
+            border-radius: 170px;
             border: 14px solid #4e342e;
             outline: 2px solid #2e1d19;
             background: radial-gradient(circle, #2a854b 0%, #16522b 100%), repeating-radial-gradient(circle at 50% 50%, rgba(255,255,255,0.02) 0px, transparent 3px);
             box-shadow: inset 0 0 40px rgba(0,0,0,0.6), 0 20px 40px rgba(0,0,0,0.55);
             display: flex;
+            flex-wrap: wrap;
             align-items: center;
             justify-content: center;
-            gap: 24px;
+            align-content: center;
+            gap: 10px 14px;
+            padding: 18px 46px;
             position: relative;
+            overflow: hidden;
+            z-index: 1;
         }
 
-        .sto-label {
-            position: absolute;
-            top: 12px;
-            font-size: 11px;
-            letter-spacing: 4px;
-            color: rgba(255,255,255,0.35);
-            font-weight: bold;
+        /* Vertikalna tabela timova fiksno LIJEVO */
+        .timovi-panel {
+            position: fixed;
+            left: 18px;
+            top: 94px;
+            width: 196px;
+            background: rgba(0,0,0,0.44);
+            border: 1px solid rgba(255,224,130,0.28);
+            border-radius: 12px;
+            padding: 12px 10px;
+            font-size: 13px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.35);
         }
+
+        .tim-tabela {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: center;
+        }
+
+            .tim-tabela th {
+                color: #ffe082;
+                font-size: 12px;
+                letter-spacing: 1px;
+                padding: 4px 4px 8px;
+                border-bottom: 1px solid rgba(255,255,255,0.18);
+                width: 50%;
+            }
+
+                .tim-tabela th:first-child,
+                .tim-tabela td:first-child {
+                    border-right: 1px solid rgba(255,255,255,0.18);
+                }
+
+            .tim-tabela td {
+                padding: 6px 4px;
+                font-size: 12px;
+                color: #f1f8e9;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                max-width: 86px;
+            }
+
+            .tim-tabela tr.rezultat-red td {
+                border-top: 1px solid rgba(255,224,130,0.45);
+                padding-top: 8px;
+                font-size: 16px;
+                font-weight: bold;
+                color: #ffe082;
+            }
 
         .ruka {
             display: flex;
             gap: 16px;
             align-items: flex-end;
-            min-height: 170px;
+            min-height: 164px;
+            padding-bottom: 2px;
         }
 
-        .karta {
-            width: 112px;
-            height: 160px;
-            background: linear-gradient(145deg, #ffffff, #f2f2f2);
-            border-radius: 12px;
-            border: 2px solid #222;
-            box-shadow: 0 8px 18px rgba(0,0,0,0.45);
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            padding: 8px 10px;
-            color: #111;
-            font-weight: bold;
+        .karta-slika {
+            width: 108px;
+            height: 154px;
+            border-radius: 10px;
+            background: white;
+            box-shadow: 0 8px 18px rgba(0,0,0,0.5);
             position: relative;
-            transition: transform 0.18s ease, box-shadow 0.18s ease;
+            transition: transform 0.16s ease, box-shadow 0.16s ease;
+            overflow: hidden;
         }
 
-            .karta.crvena {
-                color: #c62828;
+            .karta-slika.sto-mala {
+                width: 78px;
+                height: 112px;
+                border-radius: 8px;
             }
 
-            .karta.klik:hover {
-                transform: translateY(-18px) scale(1.04);
-                box-shadow: 0 16px 28px rgba(0,0,0,0.65);
+            .karta-slika img {
+                width: 100%;
+                height: 100%;
+                object-fit: contain;
+                display: block;
+                pointer-events: none;
+            }
+
+            .karta-slika.klik:hover {
+                transform: translateY(-16px) scale(1.04);
+                box-shadow: 0 16px 28px rgba(0,0,0,0.7);
                 cursor: pointer;
-                border-color: #ffd54f;
+                outline: 3px solid #ffd54f;
             }
-
-        .ugao {
-            font-size: 16px;
-            line-height: 1;
-        }
-
-        .ugao-dole {
-            font-size: 16px;
-            line-height: 1;
-            align-self: flex-end;
-            transform: rotate(180deg);
-        }
-
-        .sredina {
-            font-size: 38px;
-            text-align: center;
-            margin: auto 0;
-            line-height: 1;
-        }
-
-        .stih {
-            position: absolute;
-            bottom: 8px;
-            left: 50%;
-            transform: translateX(-50%);
-            font-size: 9px;
-            background: #ffb300;
-            color: #111;
-            padding: 2px 6px;
-            border-radius: 5px;
-            letter-spacing: 1px;
-        }
 
         .vlasnik {
-            font-size: 12px;
+            font-size: 11px;
             text-align: center;
-            margin-bottom: 6px;
+            margin-bottom: 4px;
             color: #e8f5e9;
             font-weight: 600;
             text-shadow: 0 1px 3px rgba(0,0,0,0.7);
         }
 
+
         .akcije {
             display: flex;
             gap: 12px;
             align-items: center;
-            min-height: 42px;
+            min-height: 44px;
+            position: relative;
+            z-index: 20;
+            margin: 4px 0;
         }
 
         button.btn {
-            padding: 10px 24px;
+            padding: 8px 18px;
             border: none;
             border-radius: 8px;
-            font-size: 15px;
+            font-size: 14px;
             font-weight: bold;
             cursor: pointer;
             transition: transform 0.12s ease;
@@ -192,25 +308,75 @@
             box-shadow: 0 4px 12px rgba(0,0,0,0.4);
         }
 
-        .btn-nova {
+        .btn-reset {
             background: #ffb300;
             color: #111;
+        }
+
+        .btn-nova-igra {
+            background: rgba(255,255,255,0.16);
+            color: white;
+            border: 1px solid rgba(255,255,255,0.28);
         }
     </style>
 </head>
 <body>
-    <div style="width:100%; display:flex; flex-direction:column; align-items:center;">
-        <div class="topbar">
-            <div id="spil">U špilu: 24</div>
-            <div id="status" style="font-weight:bold; color:#ffe082;">Tvoj potez!</div>
-            <button class="btn btn-nova" onclick="novaPartija()">Nova partija</button>
+    <div class="login-overlay" id="loginOverlay">
+        <div class="login-box">
+            <h2 style="margin-top:0; color:#ffe082;">SEDMICA</h2>
+            <p style="font-size:13px; color:#ccc; margin-bottom:10px;">Unesi ime, mod i tim</p>
+            <input type="text" id="imeInput" placeholder="Tvoje ime..." onkeydown="if(event.key==='Enter') pridruziSe()">
+            <br>
+            <select id="modSelect">
+                <option value="2">1v1</option>
+                <option value="4">2v2</option>
+                <option value="bot">1v1 protiv bota</option>
+            </select>
+            <br>
+            <select id="timSelect">
+                <option value="1">Tim 1</option>
+                <option value="2">Tim 2</option>
+            </select>
+            <br>
+            <button class="btn btn-reset" style="margin-top:12px;" onclick="pridruziSe()">Uđi u partiju</button>
+            <p id="loginGreska" style="color:#ff8a80; font-size:13px; margin-bottom:0;"></p>
         </div>
-        <div class="dogadjaj" id="dogadjaj">Učitavam...</div>
-        <div class="bot-ruka" id="botRuka"></div>
     </div>
 
-    <div class="sto" id="sto">
-        <span class="sto-label">STO</span>
+    <div class="vrh-sekcija">
+        <div class="topbar">
+            <div id="spil">U špilu: -</div>
+            <div id="status" style="font-weight:bold; color:#ffe082;">Čekanje...</div>
+            <div class="topbar-dugmad">
+                <button class="btn btn-reset" onclick="resetujPartiju()">Reset</button>
+                <button class="btn btn-nova-igra" onclick="novaIgra()">Nova igra</button>
+            </div>
+        </div>
+        <div class="dogadjaj" id="dogadjaj">Čekaju se igrači...</div>
+    </div>
+
+    <div class="timovi-panel">
+        <table class="tim-tabela">
+            <thead>
+                <tr>
+                    <th>Tim 1</th>
+                    <th>Tim 2</th>
+                </tr>
+            </thead>
+            <tbody id="timoviTijelo">
+                <tr><td>-</td><td>-</td></tr>
+                <tr class="rezultat-red"><td>0</td><td>0</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="arena">
+        <div class="igrac-pozicija" id="pozGore"></div>
+        <div class="srednji-red">
+            <div class="igrac-pozicija" id="pozLijevo"></div>
+            <div class="sto" id="sto"></div>
+            <div class="igrac-pozicija" id="pozDesno"></div>
+        </div>
     </div>
 
     <div class="akcije" id="akcije"></div>
@@ -218,33 +384,39 @@
     <div class="ruka" id="ruka"></div>
 
     <script>
+                let mojId = null;
+                let pollTimer = null;
+                let zadnjaVerzijaProslogStola = 0;
+                let zadnjaPartijaVerzija = 0;
                 let animiraSe = false;
+                let zadnjiRukaPotpis = '';
+                let zadnjiOstaliPotpis = '';
+                let zadnjiStoPotpis = '';
 
-                function parsirajKartu(tekst) {
+                function mapaFajlaKarte(tekst) {
                     const dijelovi = tekst.trim().split(' ');
-                    const rang = dijelovi[0] || '';
-                    const bojaNaziv = (dijelovi[1] || '').toLowerCase();
-                    let simbol = '♠';
-                    let crvena = false;
+                    let rang = (dijelovi[0] || '').toLowerCase();
+                    let boja = (dijelovi[1] || '').toLowerCase();
 
-                    if (bojaNaziv.includes('herc')) { simbol = '♥'; crvena = true; }
-                    else if (bojaNaziv.includes('karo')) { simbol = '♦'; crvena = true; }
-                    else if (bojaNaziv.includes('tref')) { simbol = '♣'; crvena = false; }
-                    else if (bojaNaziv.includes('pik')) { simbol = '♠'; crvena = false; }
+                    if (rang === 'j') rang = 'jack';
+                    else if (rang === 'q') rang = 'queen';
+                    else if (rang === 'k') rang = 'king';
+                    else if (rang === 'a') rang = 'ace';
 
-                    return { rang, simbol, crvena };
+                    let engBoja = 'spades';
+                    if (boja.includes('herc')) engBoja = 'hearts';
+                    else if (boja.includes('karo')) engBoja = 'diamonds';
+                    else if (boja.includes('tref')) engBoja = 'clubs';
+                    else if (boja.includes('pik')) engBoja = 'spades';
+
+                    return `/cards/English_pattern_${rang}_of_${engBoja}.svg`;
                 }
 
-                function napraviKartu(k, klikabilna) {
-                    const info = parsirajKartu(k.tekst);
+                function napraviKartu(k, klikabilna, mala) {
                     const div = document.createElement('div');
-                    div.className = 'karta' + (info.crvena ? ' crvena' : '') + (klikabilna ? ' klik' : '');
-                    div.innerHTML = `
-                        <div class="ugao">${info.rang}${info.simbol}</div>
-                        <div class="sredina">${info.simbol}</div>
-                        <div class="ugao-dole">${info.rang}${info.simbol}</div>
-                        ${k.stih ? '<div class="stih">ŠTIH</div>' : ''}
-                    `;
+                    div.className = 'karta-slika' + (klikabilna ? ' klik' : '') + (mala ? ' sto-mala' : '');
+                    const src = mapaFajlaKarte(k.tekst);
+                    div.innerHTML = `<img src="${src}" alt="${k.tekst}" draggable="false">`;
                     if (klikabilna) {
                         div.onclick = () => {
                             if (!animiraSe) odigraj(k.indeks);
@@ -254,36 +426,114 @@
                 }
 
                 function prikaziSto(listaKarata) {
+                    const potpis = JSON.stringify(listaKarata);
+                    if (potpis === zadnjiStoPotpis) return;
+                    zadnjiStoPotpis = potpis;
+
                     const stoDiv = document.getElementById('sto');
-                    stoDiv.innerHTML = '<span class="sto-label">STO</span>';
+                    stoDiv.innerHTML = '';
+                    const mala = listaKarata.length > 6;
+
                     listaKarata.forEach(p => {
                         const wrap = document.createElement('div');
                         wrap.innerHTML = `<div class="vlasnik">${p.igrac}</div>`;
-                        wrap.appendChild(napraviKartu(p, false));
+                        wrap.appendChild(napraviKartu(p, false, mala));
                         stoDiv.appendChild(wrap);
                     });
                 }
 
+                function osvjeziTimove(timovi) {
+                    if (!timovi) return;
+                    const t1 = timovi.tim1?.igraci || [];
+                    const t2 = timovi.tim2?.igraci || [];
+                    const b1 = timovi.tim1?.bodovi ?? 0;
+                    const b2 = timovi.tim2?.bodovi ?? 0;
+                    const maxRedova = Math.max(t1.length, t2.length, 1);
+
+                    let html = '';
+                    for (let i = 0; i < maxRedova; i++) {
+                        const c1 = t1[i] ? `${t1[i].naPotezu ? '● ' : ''}${t1[i].ime}` : '-';
+                        const c2 = t2[i] ? `${t2[i].naPotezu ? '● ' : ''}${t2[i].ime}` : '-';
+                        html += `<tr><td>${c1}</td><td>${c2}</td></tr>`;
+                    }
+                    html += `<tr class="rezultat-red"><td>${b1}</td><td>${b2}</td></tr>`;
+
+                    document.getElementById('timoviTijelo').innerHTML = html;
+                }
+
+                function renderPozicija(elId, igrac, vertikalno) {
+                    const el = document.getElementById(elId);
+                    el.innerHTML = '';
+                    if (!igrac) return;
+
+                    el.innerHTML = `<div class="igrac-ime">${igrac.ime} (T${igrac.tim})</div>`;
+                    const karte = document.createElement('div');
+                    karte.className = 'protivnik-karte' + (vertikalno ? ' vertikalno' : '');
+                    for (let i = 0; i < igrac.karata; i++) {
+                        const b = document.createElement('div');
+                        b.className = 'karta-pozadina';
+                        b.innerHTML = `<img src="/cards/pozadina.svg" alt="Pozadina" draggable="false">`;
+                        karte.appendChild(b);
+                    }
+                    el.appendChild(karte);
+                }
+
                 function osvjezi(s) {
+                    if (s.vratiNaLogin) {
+                        clearInterval(pollTimer);
+                        mojId = null;
+                        document.getElementById('loginOverlay').style.display = 'flex';
+                        return;
+                    }
+
+                    if (s.partijaVerzija && s.partijaVerzija !== zadnjaPartijaVerzija) {
+                        zadnjaPartijaVerzija = s.partijaVerzija;
+                        zadnjaVerzijaProslogStola = 0;
+                        zadnjiRukaPotpis = '';
+                        zadnjiOstaliPotpis = '';
+                        zadnjiStoPotpis = '';
+                        animiraSe = false;
+                    }
+
+                    osvjeziTimove(s.timovi);
+
+                    if (s.napustio) {
+                        clearInterval(pollTimer);
+                        document.getElementById('status').textContent = 'PARTIJA PREKINUTA';
+                        document.getElementById('dogadjaj').textContent = s.dogadjaj;
+                        document.getElementById('akcije').innerHTML = '';
+                        return;
+                    }
+
+                    if (s.cekamo) {
+                        document.getElementById('status').textContent = `Čekamo igrače (${s.povezano}/${s.potrebno})...`;
+                        document.getElementById('dogadjaj').textContent = s.dogadjaj;
+                        return;
+                    }
+
                     document.getElementById('spil').textContent = `U špilu: ${s.spil}`;
                     document.getElementById('dogadjaj').textContent = s.dogadjaj;
 
-                    const botRuka = document.getElementById('botRuka');
-                    botRuka.innerHTML = '';
-                    for (let i = 0; i < (s.botKarata || 0); i++) {
-                        const b = document.createElement('div');
-                        b.className = 'karta-pozadina';
-                        botRuka.appendChild(b);
+                    const ostaliPotpis = JSON.stringify(s.ostali);
+                    if (ostaliPotpis !== zadnjiOstaliPotpis) {
+                        zadnjiOstaliPotpis = ostaliPotpis;
+                        const lista = s.ostali || [];
+                        renderPozicija('pozGore', lista.find(x => x.pozicija === 'gore'), false);
+                        renderPozicija('pozLijevo', lista.find(x => x.pozicija === 'lijevo'), true);
+                        renderPozicija('pozDesno', lista.find(x => x.pozicija === 'desno'), true);
                     }
 
-                    if (s.prosliSto && s.prosliSto.length > 0) {
+                    if (s.prosliSto && s.prosliSto.length > 0 && s.prosliStoVerzija > zadnjaVerzijaProslogStola) {
+                        zadnjaVerzijaProslogStola = s.prosliStoVerzija;
                         animiraSe = true;
+                        zadnjiStoPotpis = '';
                         prikaziSto(s.prosliSto);
                         setTimeout(() => {
+                            zadnjiStoPotpis = '';
                             prikaziSto(s.sto);
                             animiraSe = false;
                         }, 1500);
-                    } else {
+                    } else if (!animiraSe) {
                         prikaziSto(s.sto);
                     }
 
@@ -292,9 +542,11 @@
                     const status = document.getElementById('status');
 
                     if (s.igraGotova && s.rezultat) {
-                        status.textContent = `KRAJ! Pobjednik: Tim ${s.rezultat.pobjednik}`;
+                        status.textContent = s.mecGotov
+                            ? `KRAJ MEČA! Pobjednik: Tim ${s.timovi.tim1.bodovi >= 21 ? 1 : 2}`
+                            : `KRAJ PARTIJE! Pobjednik: Tim ${s.rezultat.pobjednik}`;
                         document.getElementById('dogadjaj').textContent =
-                            `${s.rezultat.razlog} | Ti: ${s.rezultat.stihovi1} štih. (${s.rezultat.poeni1}p) — Bot: ${s.rezultat.stihovi2} štih. (${s.rezultat.poeni2}p)`;
+                            `${s.rezultat.razlog} | Tim 1: ${s.rezultat.stihovi1} štih. (+${s.rezultat.poeni1}p) — Tim 2: ${s.rezultat.stihovi2} štih. (+${s.rezultat.poeni2}p)`;
                     } else if (s.cekaNastavak) {
                         status.textContent = 'PRESJEČEN SI! Nastavi ili preskoči.';
                         const btn = document.createElement('button');
@@ -313,21 +565,52 @@
                             akcijeDiv.appendChild(hint);
                         }
                     } else {
-                        status.textContent = s.mojRed ? 'Tvoj potez!' : 'Čeka se protivnik...';
+                        status.textContent = s.mojRed ? 'Tvoj potez!' : `Čeka se ${s.naPotezuIme}...`;
                     }
 
-                    const rukaDiv = document.getElementById('ruka');
-                    rukaDiv.innerHTML = '';
-                    s.ruka.forEach(k => rukaDiv.appendChild(napraviKartu(k, s.mojRed)));
+                    const rukaPotpis = JSON.stringify({ ruka: s.ruka, mojRed: s.mojRed });
+                    if (rukaPotpis !== zadnjiRukaPotpis) {
+                        zadnjiRukaPotpis = rukaPotpis;
+                        const rukaDiv = document.getElementById('ruka');
+                        rukaDiv.innerHTML = '';
+                        s.ruka.forEach(k => rukaDiv.appendChild(napraviKartu(k, s.mojRed, false)));
+                    }
                 }
 
-                async function ucitaj() {
-                    const res = await fetch('/api/stanje');
+                async function pridruziSe() {
+                    const ime = document.getElementById('imeInput').value.trim();
+                    const mod = document.getElementById('modSelect').value;
+                    const tim = document.getElementById('timSelect').value;
+                    const greskaEl = document.getElementById('loginGreska');
+                    greskaEl.textContent = '';
+
+                    const res = await fetch(`/api/pridruzi?ime=${encodeURIComponent(ime)}&mod=${encodeURIComponent(mod)}&tim=${encodeURIComponent(tim)}`, { method: 'POST' });
+                    const data = await res.json();
+                    if (!res.ok) {
+                        greskaEl.textContent = data.greska || 'Greška pri ulasku.';
+                        return;
+                    }
+                    mojId = data.id;
+                    document.getElementById('loginOverlay').style.display = 'none';
+                    poll();
+                    pollTimer = setInterval(poll, 450);
+                }
+
+                window.addEventListener('pagehide', () => {
+                    if (mojId !== null && navigator.sendBeacon) {
+                        navigator.sendBeacon(`/api/izadji/${mojId}`);
+                    }
+                });
+
+                async function poll() {
+                    if (mojId === null) return;
+                    const res = await fetch(`/api/stanje/${mojId}`);
+                    if (!res.ok) return;
                     osvjezi(await res.json());
                 }
 
                 async function odigraj(indeks) {
-                    const res = await fetch(`/api/potez/${indeks}`, { method: 'POST' });
+                    const res = await fetch(`/api/potez/${mojId}/${indeks}`, { method: 'POST' });
                     const data = await res.json();
                     if (!res.ok) {
                         document.getElementById('dogadjaj').textContent = data.greska || 'Nevažeći potez';
@@ -336,13 +619,17 @@
                     osvjezi(data);
                 }
 
-                async function novaPartija() {
-                    animiraSe = false;
-                    const res = await fetch('/api/nova', { method: 'POST' });
-                    osvjezi(await res.json());
+                async function resetujPartiju() {
+                    const res = await fetch('/api/reset', { method: 'POST' });
+                    if (res.ok) poll();
                 }
 
-                ucitaj();
+                async function novaIgra() {
+                    await fetch('/api/nova-igra', { method: 'POST' });
+                    clearInterval(pollTimer);
+                    mojId = null;
+                    document.getElementById('loginOverlay').style.display = 'flex';
+                }
     </script>
 </body>
 </html>
